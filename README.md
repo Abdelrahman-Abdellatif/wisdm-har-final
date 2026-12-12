@@ -23,17 +23,34 @@ Three solutions are compared on the same 11 locked test people, the same windows
    of the inner `wisdm-dataset.zip`: `1cf32e8d3a0ecc101bd299fba22545273dcb7de1c9565e0b7844abdfbc6b1695`.
 2. Unzip it. You need the folder `wisdm-dataset/` containing `raw/watch/accel`, `raw/watch/gyro` and `activity_key.txt`.
 
-## Reproduce everything
+## Results (locked test, 11 unseen people, 5 seeds each)
+
+| Solution | Macro-F1 | Per-person F1 (mean) | Worst person | ECE |
+|---|---|---|---|---|
+| S1 Random Forest | 0.703 ± 0.001 | 0.678 | 0.188 (1638) | 0.073 |
+| S2 DeepConvLSTM baseline | 0.695 ± 0.004 | 0.676 | 0.202 (1638) | 0.069 |
+| **S3 DeepConvLSTM improved** | **0.728 ± 0.005** | **0.713** | **0.253 (1638)** | **0.052** |
+| S3p planned colloquium variant (window norm + aug) | 0.684 ± 0.011 | 0.672 | 0.235 (1638) | 0.090 |
+
+S3 minus S2: +0.037 per-person macro-F1, 95 % bootstrap interval 0.023 to 0.053, better for 11 of 11 people.
+The planned colloquium variant did **not** beat the baseline (negative result, see the report).
+All tables: `results/tables/`, all figures: `figures/`.
+
+## Reproduce
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-bash run_all.sh /path/to/wisdm-dataset        # about 6 h on a 4-core CPU, no GPU
+bash run_all.sh /path/to/wisdm-dataset          # locked test with the committed frozen settings, ~4 h on a 4-core CPU
+bash run_all.sh /path/to/wisdm-dataset --full   # also re-runs the whole development phase (~+8 h)
 ```
 
-`run_all.sh` runs, in order: unit tests, window building and the split file, the development phase, freezing of
-all settings (`scripts/freeze.py` → `configs/frozen.json`), the locked test run (only with `FINAL_RUN=1`), the
-dataset-challenge test and `scripts/analyse.py`, which writes every table (`results/tables/`) and figure (`figures/`).
+`run_all.sh` runs the unit tests, builds the windows (and checks the split file), optionally the development
+phase and the freezing of all settings, then the locked test (`run_final.py` refuses to run unless `FINAL_RUN=1`
+is set and code and `configs/frozen.json` are committed; every access is logged in
+`results/final/test_access_log.txt`), the sanity checks, the dataset-challenge tests and `scripts/analyse.py`,
+which writes every table and figure. Run at most two training jobs at once on 4 cores: more than that made each
+job about five times slower here (thread over-subscription).
 
 ## Layout
 
@@ -44,7 +61,8 @@ src/wisdm_har/models.py    DeepConvLSTM (Bock et al. 2021 defaults)
 src/wisdm_har/train.py     normalisation, augmentation, training loop
 src/wisdm_har/features.py  Random Forest features
 src/wisdm_har/metrics.py   all metrics used in the report
-scripts/                   build_windows, run_dev, run_rf_dev, freeze, run_final, run_challenge_test, analyse
+scripts/                   build_windows, run_dev, run_rf_dev, freeze, run_final, run_challenge_test, frame_check, analyse
+scripts/history/           queue scripts exactly as used during the project
 tests/test_pipeline.py     unit tests and sanity checks (python -m pytest -q tests)
 splits/splits.json         the exact split (11 test people + 5 development folds)
 configs/                   candidate configurations and the frozen choices

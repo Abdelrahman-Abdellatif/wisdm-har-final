@@ -1,0 +1,5 @@
+comparison,seeds,a_better,min_diff,max_diff
+improved vs baseline,5,5,0.019,0.0382
+improved vs rf,5,5,0.0185,0.0309
+baseline vs rf,5,0,-0.0124,-0.0005
+planned vs baseline,5,1,-0.0274,0.0069

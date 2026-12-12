@@ -1,0 +1,19 @@
+,S2 DeepConvLSTM baseline,S3 DeepConvLSTM improved,S3p planned variant (window norm + aug),S1 Random Forest
+walking,0.821,0.842,0.858,0.798
+jogging,0.965,0.968,0.903,0.947
+stairs,0.617,0.639,0.618,0.637
+sitting,0.604,0.591,0.461,0.545
+standing,0.834,0.851,0.632,0.8
+typing,0.819,0.822,0.711,0.839
+teeth,0.839,0.889,0.869,0.799
+soup,0.471,0.526,0.575,0.476
+chips,0.495,0.516,0.473,0.518
+pasta,0.517,0.563,0.47,0.531
+drinking,0.503,0.539,0.662,0.613
+sandwich,0.244,0.274,0.278,0.367
+kicking,0.74,0.799,0.757,0.795
+catch,0.868,0.897,0.838,0.884
+dribbling,0.83,0.871,0.824,0.839
+writing,0.814,0.862,0.832,0.8
+clapping,0.813,0.892,0.891,0.746
+folding,0.725,0.762,0.669,0.72

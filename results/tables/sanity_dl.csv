@@ -1,0 +1,3 @@
+tag,accuracy,macro_f1,best_epoch,pred_agreement_after_shuffle,macro_f1_shuffled_order,max_abs_prob_diff
+baseline_lr1e-3_SHUFFLED_fold0_seed0,0.0606,0.0146,5,,,
+baseline_lr1e-3_BF0_fold0_seed0,0.6344,0.6309,19,0.9721,0.634,0.2965

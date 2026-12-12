@@ -1,0 +1,6 @@
+comparison,mean_diff,ci_low,ci_high,n_improved,n_subjects,wilcoxon_p
+S3 DeepConvLSTM improved minus S2 DeepConvLSTM baseline,0.0373,0.0228,0.0529,11,11,0.001
+S3 DeepConvLSTM improved minus S1 Random Forest,0.0354,0.0108,0.0666,8,11,0.0244
+S2 DeepConvLSTM baseline minus S1 Random Forest,-0.0019,-0.0259,0.0262,5,11,0.5771
+S3p planned variant (window norm + aug) minus S2 DeepConvLSTM baseline,-0.0036,-0.0362,0.0312,6,11,0.6377
+S3 DeepConvLSTM improved minus S3p planned variant (window norm + aug),0.0409,0.0171,0.0642,9,11,0.0186

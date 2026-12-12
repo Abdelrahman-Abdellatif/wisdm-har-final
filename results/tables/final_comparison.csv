@@ -1,0 +1,5 @@
+solution,seeds,accuracy,macro_F1,subject_F1_mean,subject_F1_sd,worst_subject_F1,ECE,NLL
+S2 DeepConvLSTM baseline,5,0.694 ± 0.005,0.695 ± 0.004,0.676,0.173,0.202 (1638),0.069 ± 0.011,0.980
+S3 DeepConvLSTM improved,5,0.731 ± 0.005,0.728 ± 0.005,0.713,0.164,0.253 (1638),0.052 ± 0.002,0.848
+S3p planned variant (window norm + aug),5,0.685 ± 0.009,0.684 ± 0.011,0.672,0.153,0.235 (1638),0.090 ± 0.008,1.069
+S1 Random Forest,5,0.703 ± 0.001,0.703 ± 0.001,0.678,0.189,0.188 (1638),0.073 ± 0.001,1.061

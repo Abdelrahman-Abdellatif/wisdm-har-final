@@ -1,0 +1,13 @@
+solution,group,accuracy,share_predicted_inside_group
+baseline,eating,0.468,0.896
+baseline,hand (general),0.803,0.882
+baseline,non-hand,0.755,0.882
+improved,eating,0.491,0.876
+improved,hand (general),0.858,0.903
+improved,non-hand,0.783,0.891
+planned,eating,0.468,0.815
+planned,hand (general),0.821,0.89
+planned,non-hand,0.708,0.84
+rf,eating,0.49,0.836
+rf,hand (general),0.817,0.893
+rf,non-hand,0.746,0.854

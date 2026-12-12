@@ -1,0 +1,11 @@
+true,predicted,share_of_true_class
+soup,pasta,0.208
+pasta,soup,0.196
+sandwich,chips,0.184
+stairs,kicking,0.175
+teeth,clapping,0.136
+sitting,sandwich,0.127
+sandwich,soup,0.115
+sandwich,drinking,0.115
+soup,folding,0.11
+drinking,soup,0.107

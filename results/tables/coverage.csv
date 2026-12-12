@@ -1,0 +1,10 @@
+solution,coverage,accuracy
+S1 Random Forest,0.5,0.911
+S1 Random Forest,0.8,0.794
+S1 Random Forest,1.0,0.701
+S2 DeepConvLSTM baseline,0.5,0.941
+S2 DeepConvLSTM baseline,0.8,0.804
+S2 DeepConvLSTM baseline,1.0,0.703
+S3 DeepConvLSTM improved,0.5,0.959
+S3 DeepConvLSTM improved,0.8,0.831
+S3 DeepConvLSTM improved,1.0,0.724
