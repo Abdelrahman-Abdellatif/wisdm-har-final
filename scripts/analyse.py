@@ -204,7 +204,13 @@ if dev:
     cols = [C_RF if c.startswith("rf_") else C_IMP if c.startswith("clean_aug") else C_BASE if c.startswith("baseline")
             else "#9b5de5" for c in agg2.index]
     ax.barh(range(len(agg2)), agg2["mean"], xerr=agg2["std"], color=cols, capsize=2)
-    ax.set_yticks(range(len(agg2)), [f"{c} ({int(n)} folds)" for c, n in zip(agg2.index, agg2["count"])], fontsize=7)
+    NICE = {"baseline": "S2 baseline, lr 1e-4 (reference)", "baseline_lr1e-3": "S2 baseline, lr 1e-3",
+            "improved": "planned S3 (window norm + aug), lr 1e-4", "improved_lr1e-3": "planned S3 (window norm + aug), lr 1e-3",
+            "clean_augment": "S3 clean + aug 30°, lr 1e-3", "clean_augment_rot180": "S3 clean + aug 180°, lr 1e-3",
+            "clean_only": "ablation: clean data only", "window_norm_only": "ablation: clean + window norm",
+            "rf_mfsqrt_msl1": "S1 RF, sqrt features, leaf 1", "rf_mfsqrt_msl5": "S1 RF, sqrt features, leaf 5",
+            "rf_mf0.3_msl1": "S1 RF, 30% features, leaf 1", "rf_mf0.3_msl5": "S1 RF, 30% features, leaf 5"}
+    ax.set_yticks(range(len(agg2)), [f"{NICE.get(c, c)} ({int(n)} fold{'s' if n > 1 else ''})" for c, n in zip(agg2.index, agg2["count"])], fontsize=7)
     ax.set_xlim(0.5, 0.75); ax.set_xlabel("mean validation macro-F1 over development folds (bar: ±1 sd over folds)")
     ax.set_title("Development phase: every candidate that was tried")
     fig.tight_layout(); fig.savefig(FIG / "fig_dev_candidates.png", dpi=170); plt.close(fig)
