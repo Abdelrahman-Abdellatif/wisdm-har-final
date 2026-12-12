@@ -287,3 +287,31 @@ if san:
     s = pd.DataFrame([{"tag": r["tag"], "accuracy": r["accuracy"], "macro_f1": r["macro_f1"], "best_epoch": r["best_epoch"],
                        **(r.get("order_check") or {})} for r in san]).round(4)
     s.to_csv(TAB / "sanity_dl.csv", index=False); print(s.to_string())
+
+# ---------------- error analysis: the odd-frame test person 1638 ----------------
+if fin and "improved" in fin:
+    rows, conf_rows = [], []
+    for sol in [o for o in ("rf", "baseline", "improved") if o in fin]:
+        for seed in range(5):
+            p = R / "final" / f"{sol}_seed{seed}.npz"
+            if not p.exists():
+                continue
+            z = np.load(p)
+            for s in np.unique(z["subject"]):
+                m = z["subject"] == s
+                conf_rows.append({"solution": sol, "seed": seed, "subject": int(s), "mean_confidence": float(z["prob"][m].max(1).mean()),
+                                  "accuracy": float((z["pred"][m] == z["y"][m]).mean())})
+            m = z["subject"] == 1638
+            for c in np.unique(z["y"][m]):
+                k = m & (z["y"] == c)
+                rows.append({"solution": sol, "seed": seed, "activity": NAMES[c], "recall": float((z["pred"][k] == c).mean()),
+                             "most_predicted": NAMES[np.bincount(z["pred"][k], minlength=18).argmax()]})
+    e = pd.DataFrame(rows)
+    e = e.groupby(["activity", "solution"]).agg(recall=("recall", "mean"),
+                                                 most_predicted=("most_predicted", lambda v: v.mode().iloc[0])).unstack("solution")
+    e.round(2).to_csv(TAB / "error_1638.csv"); print(e.round(2).to_string())
+    cdf = pd.DataFrame(conf_rows).groupby(["solution", "subject"])[["mean_confidence", "accuracy"]].mean().round(3)
+    cdf.to_csv(TAB / "confidence_per_subject.csv")
+    ci = cdf.loc["improved"]
+    print("improved: mean confidence 1638 =", ci.loc[1638, "mean_confidence"], "; other test people min =",
+          ci.drop(1638)["mean_confidence"].min(), "max =", ci.drop(1638)["mean_confidence"].max())
