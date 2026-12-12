@@ -1,0 +1,7 @@
+cache/
+data/
+__pycache__/
+*.pyc
+results/final/*.pt
+logs/
+.pytest_cache/

@@ -1,0 +1,22 @@
+[
+ {
+  "fold": 0,
+  "macro_f1_shuffled": 0.06482257059764139
+ },
+ {
+  "fold": 1,
+  "macro_f1_shuffled": 0.054223471657764706
+ },
+ {
+  "fold": 2,
+  "macro_f1_shuffled": 0.05950720894824413
+ },
+ {
+  "fold": 3,
+  "macro_f1_shuffled": 0.05008654274120489
+ },
+ {
+  "fold": 4,
+  "macro_f1_shuffled": 0.0551856449124138
+ }
+]
