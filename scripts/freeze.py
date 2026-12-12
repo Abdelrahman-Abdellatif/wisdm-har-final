@@ -15,9 +15,16 @@ runs = [r for r in runs if not r.get("shuffled") and "_BF" not in r["tag"]]
 cfgs = json.load(open("configs/configs.json"))
 
 
+DL_FOLDS = {0, 1, 2}   # every network candidate is compared on the same three folds
+
+
 def score(name):
+    """Mean dev macro-F1 over folds 0-2. A candidate that was stopped after fold 0 by the successive
+    halving rule (it lost on fold 0) is not eligible, so all eligible candidates share the same folds."""
     rs = [r for r in runs if r["config"] == name]
-    return (np.mean([r["macro_f1"] for r in rs]) if rs else -1, rs)
+    if {r["fold"] for r in rs} != DL_FOLDS:
+        return (-1, rs)
+    return (np.mean([r["macro_f1"] for r in rs]), rs)
 
 
 frozen, log = {}, {}
@@ -25,7 +32,8 @@ for sol, cands in {"baseline": ["baseline", "baseline_lr1e-3"], "improved": ["im
                    "planned": ["improved", "improved_lr1e-3"],
                    "clean_only": ["clean_only"], "window_norm_only": ["window_norm_only"]}.items():
     scored = {c: score(c) for c in cands}
-    log[sol] = {c: round(s, 4) for c, (s, _) in scored.items()}
+    log[sol] = {c: {"mean_f0-2": round(s, 4) if s >= 0 else "not eligible (halved out)",
+                    "per_fold": {r["fold"]: round(r["macro_f1"], 4) for r in rs}} for c, (s, rs) in scored.items()}
     best = max(scored, key=lambda c: scored[c][0])
     s, rs = scored[best]
     if s < 0:

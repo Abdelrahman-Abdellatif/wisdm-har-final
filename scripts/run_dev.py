@@ -58,10 +58,19 @@ for k in a.folds:
                             log=lambda r: print(tag, json.dumps(r), flush=True))
     prob = predict_proba(model, norm(ev_all.X[mva]).astype(np.float32))
     pred = prob.argmax(1)
+    order_check = None
+    if a.batch_first is not None:   # quirk check: does a window's prediction depend on its batch neighbours?
+        Xn = norm(ev_all.X[mva]).astype(np.float32)
+        perm = np.random.default_rng(1).permutation(len(Xn))
+        prob_p = np.empty_like(prob); prob_p[perm] = predict_proba(model, Xn[perm])
+        order_check = {"pred_agreement_after_shuffle": float((prob_p.argmax(1) == pred).mean()),
+                       "macro_f1_shuffled_order": metrics.macro_f1(ev_all.y[mva], prob_p.argmax(1)),
+                       "max_abs_prob_diff": float(np.abs(prob_p - prob).max())}
+        print("ORDER_CHECK", tag, order_check, flush=True)
     summ = metrics.summary(ev_all.y[mva], pred, ev_all.subject[mva], prob)
     rec = {"tag": tag, "config": a.config, "fold": k, "seed": a.seed, "shuffled": a.shuffle_labels,
            "best_epoch": info["best_epoch"], "minutes": (time.time() - t0) / 60, **summ,
            "per_subject": metrics.per_subject_macro_f1(ev_all.y[mva], pred, ev_all.subject[mva]),
-           "history": info["history"], "cfg": cfg}
+           "history": info["history"], "cfg": cfg, "order_check": order_check}
     (out / f"{tag}.json").write_text(json.dumps(rec, indent=1, default=float))
     print("DONE", tag, {k2: round(v, 4) for k2, v in summ.items()}, flush=True)

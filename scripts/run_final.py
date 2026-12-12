@@ -37,8 +37,12 @@ splits.assert_disjoint(dev, test)
 ev = data.load_windows(Path("cache/windows_clean_h40.npz"))
 mte = np.isin(ev.subject, test)
 out = Path("results/final"); out.mkdir(parents=True, exist_ok=True)
+import subprocess
+commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+dirty = subprocess.run(["git", "status", "--porcelain", "configs", "src", "scripts"], capture_output=True, text=True).stdout.strip()
+assert not dirty, "commit code and frozen.json before touching the test set:\n" + dirty
 with open(out / "test_access_log.txt", "a") as f:
-    f.write(f"{datetime.datetime.utcnow().isoformat()}Z solution={a.solution} seeds={a.seeds}\n")
+    f.write(f"{datetime.datetime.utcnow().isoformat()}Z commit={commit} solution={a.solution} seeds={a.seeds}\n")
 
 for seed in a.seeds:
     t0 = time.time()

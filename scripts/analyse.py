@@ -18,6 +18,8 @@ R, FIG, TAB = Path("results"), Path("figures"), Path("results/tables")
 FIG.mkdir(exist_ok=True); TAB.mkdir(parents=True, exist_ok=True)
 KEY = {}
 for line in Path("activity_key.txt").read_text().splitlines():
+    if "=" not in line:
+        continue
     n, c = [x.strip() for x in line.split("=")]
     KEY[c] = n
 NAMES = [KEY[c] for c in ACTIVITIES]
@@ -46,7 +48,8 @@ if dev:
             continue
         h = pd.DataFrame(r["history"])
         col = {"baseline": C_BASE, "baseline_lr1e-3": "#333333", "improved": "#8fb3dd", "improved_lr1e-3": C_IMP,
-               "clean_only": "#2a9d8f", "window_norm_only": "#9b5de5"}.get(r["config"], "k")
+               "clean_only": "#2a9d8f", "window_norm_only": "#9b5de5",
+               "clean_augment": "#e63946", "clean_augment_rot180": "#f4a261"}.get(r["config"], "k")
         ax[0].plot(h.epoch, h.train_loss, color=col, label=r["config"]); ax[0].plot(h.epoch, h.val_loss, color=col, ls="--")
         ax[1].plot(h.epoch, h.val_macro_f1, color=col, label=r["config"])
     ax[0].set(xlabel="epoch", ylabel="cross-entropy", title="Loss (solid: train, dashed: validation people)")
