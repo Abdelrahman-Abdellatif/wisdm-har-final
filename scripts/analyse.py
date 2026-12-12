@@ -46,12 +46,16 @@ if dev:
     for r in dev:
         if r["fold"] != 0 or "history" not in r or "SHUFFLED" in r["tag"] or "_BF" in r["tag"]:
             continue
+        if r["config"] not in ("baseline", "baseline_lr1e-3", "clean_only", "clean_augment", "improved_lr1e-3"):
+            continue    # keep the figure readable; all curves are in results/dev/*.json
         h = pd.DataFrame(r["history"])
-        col = {"baseline": C_BASE, "baseline_lr1e-3": "#333333", "improved": "#8fb3dd", "improved_lr1e-3": C_IMP,
+        col = {"baseline": "#bbbbbb", "baseline_lr1e-3": "#333333", "improved": "#8fb3dd", "improved_lr1e-3": "#9b5de5",
                "clean_only": "#2a9d8f", "window_norm_only": "#9b5de5",
-               "clean_augment": "#e63946", "clean_augment_rot180": "#f4a261"}.get(r["config"], "k")
-        ax[0].plot(h.epoch, h.train_loss, color=col, label=r["config"]); ax[0].plot(h.epoch, h.val_loss, color=col, ls="--")
-        ax[1].plot(h.epoch, h.val_macro_f1, color=col, label=r["config"])
+               "clean_augment": C_IMP, "clean_augment_rot180": "#f4a261"}.get(r["config"], "k")
+        nm = {"baseline": "S2, lr 1e-4", "baseline_lr1e-3": "S2, lr 1e-3 (final S2)", "clean_only": "clean data only",
+              "clean_augment": "clean + aug (final S3)", "improved_lr1e-3": "planned S3 (window norm + aug)"}[r["config"]]
+        ax[0].plot(h.epoch, h.train_loss, color=col, label=nm); ax[0].plot(h.epoch, h.val_loss, color=col, ls="--")
+        ax[1].plot(h.epoch, h.val_macro_f1, color=col, label=nm)
     ax[0].set(xlabel="epoch", ylabel="cross-entropy", title="Loss (solid: train, dashed: validation people)")
     ax[1].set(xlabel="epoch", ylabel="macro-F1", title="Validation macro-F1, dev fold 0")
     ax[1].legend(fontsize=7, frameon=False)
