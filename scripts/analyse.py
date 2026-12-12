@@ -93,9 +93,12 @@ if fin:
     order = [o for o in order if o in subj_mean]
     subjects = sorted(subj_mean[order[0]])
     fig, ax = plt.subplots(figsize=(6.5, 3.6))
+    ypos, last = {}, -1.0
+    for s in sorted(subjects, key=lambda s: subj_mean[order[-1]][s]):     # spread labels so they do not overlap
+        last = max(subj_mean[order[-1]][s], last + 0.022); ypos[s] = last
     for s in subjects:
         ax.plot(range(len(order)), [subj_mean[o][s] for o in order], color=C_GREY, lw=0.8, zorder=1)
-        ax.text(len(order) - 0.95, subj_mean[order[-1]][s], str(s), fontsize=6.5, va="center", color="#555")
+        ax.text(len(order) - 0.9, ypos[s], str(s), fontsize=6.5, va="center", color="#555")
     for i, o in enumerate(order):
         v = [subj_mean[o][s] for s in subjects]
         ax.scatter([i] * len(v), v, color={"rf": C_RF, "baseline": C_BASE, "improved": C_IMP}[o], s=18, zorder=2)
