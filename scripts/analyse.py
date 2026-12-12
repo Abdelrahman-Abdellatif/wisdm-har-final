@@ -195,3 +195,86 @@ if rows:
     ax.set_ylabel("macro-F1 (development people)"); ax.set_ylim(0, 1); ax.legend(frameon=False, fontsize=8)
     ax.set_title("Same model, same people, different split")
     fig.tight_layout(); fig.savefig(FIG / "fig_challenge.png", dpi=170); plt.close(fig)
+
+# ---------------- development figure: mean dev macro-F1 per candidate ----------------
+if dev:
+    agg2 = main.groupby("config")["macro_f1"].agg(["mean", "std", "count"])
+    agg2 = agg2.sort_values("mean")
+    fig, ax = plt.subplots(figsize=(6.2, 3.4))
+    cols = [C_RF if c.startswith("rf_") else C_IMP if c.startswith("clean_aug") else C_BASE if c.startswith("baseline")
+            else "#9b5de5" for c in agg2.index]
+    ax.barh(range(len(agg2)), agg2["mean"], xerr=agg2["std"], color=cols, capsize=2)
+    ax.set_yticks(range(len(agg2)), [f"{c} ({int(n)} folds)" for c, n in zip(agg2.index, agg2["count"])], fontsize=7)
+    ax.set_xlim(0.5, 0.75); ax.set_xlabel("mean validation macro-F1 over development folds (bar: ±1 sd over folds)")
+    ax.set_title("Development phase: every candidate that was tried")
+    fig.tight_layout(); fig.savefig(FIG / "fig_dev_candidates.png", dpi=170); plt.close(fig)
+
+# ---------------- frame check figure ----------------
+fc = TAB / "frame_check_per_subject.csv"
+if fc.exists():
+    f = pd.read_csv(fc)
+    fig, ax = plt.subplots(1, 2, figsize=(8, 3.2))
+    for g, col in (("other", C_GREY), ("1637-1640", "#e63946")):
+        s = f[f.group == g]
+        ax[0].scatter(s.walk_acc_mean_x, s.walk_acc_mean_y, color=col, s=20, label=f"{g} ({len(s)} dev people)")
+        ax[1].scatter(s.sit_acc_within_sd, s.walk_acc_within_sd, color=col, s=20)
+    for _, r in f[f.group != "other"].iterrows():
+        ax[0].annotate(int(r.subject), (r.walk_acc_mean_x, r.walk_acc_mean_y), fontsize=7)
+    ax[0].set(xlabel="mean accelerometer x while walking (m/s²)", ylabel="mean accelerometer y while walking (m/s²)",
+              title="Where gravity points")
+    ax[1].set(xlabel="within-window sd while sitting (m/s²)", ylabel="within-window sd while walking (m/s²)",
+              title="Signal spread")
+    ax[0].legend(fontsize=7, frameon=False); fig.tight_layout(); fig.savefig(FIG / "fig_frame_check.png", dpi=170); plt.close(fig)
+
+# ---------------- extra final-test analyses ----------------
+if fin:
+    # per seed and seed-paired comparison
+    per_seed = pd.DataFrame([{"solution": r["solution"], "seed": r["seed"], "macro_f1": r["macro_f1"],
+                              "accuracy": r["accuracy"], "subj_f1_mean": r["subj_f1_mean"], "ece": r["ece"],
+                              "minutes": r.get("minutes")} for rs in fin.values() for r in rs]).sort_values(["solution", "seed"])
+    per_seed.round(4).to_csv(TAB / "final_per_seed.csv", index=False)
+    wins = []
+    for a_, b_ in (("improved", "baseline"), ("improved", "rf"), ("baseline", "rf"), ("planned", "baseline")):
+        if a_ in fin and b_ in fin:
+            A = per_seed[per_seed.solution == a_].set_index("seed").macro_f1
+            B = per_seed[per_seed.solution == b_].set_index("seed").macro_f1
+            common = A.index.intersection(B.index)
+            wins.append({"comparison": f"{a_} vs {b_}", "seeds": len(common), "a_better": int((A[common] > B[common]).sum()),
+                         "min_diff": float((A[common] - B[common]).min()), "max_diff": float((A[common] - B[common]).max())})
+    pd.DataFrame(wins).round(4).to_csv(TAB / "seed_wins.csv", index=False); print(pd.DataFrame(wins).round(4).to_string())
+    # most frequent confusions of the improved model
+    for sol in [o for o in ("improved", "baseline", "rf") if o in fin]:
+        cm = None
+        for seed in range(5):
+            p = R / "final" / f"{sol}_seed{seed}.npz"
+            if p.exists():
+                z = np.load(p)
+                c = metrics.confusion(z["y"], z["pred"])
+                cm = c if cm is None else cm + c
+        cm = cm / cm.sum(1, keepdims=True)
+        top = [(NAMES[i], NAMES[j], cm[i, j]) for i in range(18) for j in range(18) if i != j]
+        top = sorted(top, key=lambda t: -t[2])[:10]
+        pd.DataFrame(top, columns=["true", "predicted", "share_of_true_class"]).round(3).to_csv(TAB / f"top_confusions_{sol}.csv", index=False)
+    # error analysis by activity group (from the dataset description: non-hand, hand-general, eating)
+    groups = {"non-hand": "ABCDEM", "hand (general)": "FGOPQRS", "eating": "HIJKL"}
+    rows = []
+    for sol in fin:
+        for seed in range(5):
+            p = R / "final" / f"{sol}_seed{seed}.npz"
+            if not p.exists():
+                continue
+            z = np.load(p)
+            for g, codes in groups.items():
+                idx = [ACTIVITIES.index(c) for c in codes]
+                m = np.isin(z["y"], idx)
+                rows.append({"solution": sol, "seed": seed, "group": g, "accuracy": float((z["pred"][m] == z["y"][m]).mean()),
+                             "share_predicted_inside_group": float(np.isin(z["pred"][m], idx).mean())})
+    gdf = pd.DataFrame(rows).groupby(["solution", "group"])[["accuracy", "share_predicted_inside_group"]].mean().round(3)
+    gdf.to_csv(TAB / "group_accuracy.csv"); print(gdf.to_string())
+
+# ---------------- sanity runs (development people only) ----------------
+san = [json.load(open(f)) for f in glob.glob(str(R / "dev" / "*SHUFFLED*.json")) + glob.glob(str(R / "dev" / "*_BF*.json"))]
+if san:
+    s = pd.DataFrame([{"tag": r["tag"], "accuracy": r["accuracy"], "macro_f1": r["macro_f1"], "best_epoch": r["best_epoch"],
+                       **(r.get("order_check") or {})} for r in san]).round(4)
+    s.to_csv(TAB / "sanity_dl.csv", index=False); print(s.to_string())
