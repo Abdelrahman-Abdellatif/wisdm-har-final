@@ -8,7 +8,13 @@ import json
 import math
 from pathlib import Path
 
+import argparse
+
 import numpy as np
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--out", default="configs/frozen.json")
+OUT = ap.parse_args().out
 
 runs = [json.load(open(f)) for f in glob.glob("results/dev/*.json")]
 runs = [r for r in runs if not r.get("shuffled") and "_BF" not in r["tag"]]
@@ -52,5 +58,5 @@ if rf:
     log["rf"] = {c: round(float(np.mean([r["macro_f1"] for r in v])), 4) for c, v in rf.items()}
     frozen["rf"] = {"from_config": best, "dev_mean_macro_f1": float(np.mean([r["macro_f1"] for r in rf[best]])),
                     "n_folds": len(rf[best]), "params": rf[best][0]["params"]}
-Path("configs/frozen.json").write_text(json.dumps(frozen, indent=2))
+Path(OUT).write_text(json.dumps(frozen, indent=2))
 print(json.dumps(log, indent=1)); print(json.dumps(frozen, indent=1))
